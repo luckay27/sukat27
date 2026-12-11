@@ -45,10 +45,10 @@
   --bg: #0b0f17;
   --bg-grad: radial-gradient(circle at 15% 0%, #162238 0%, #0b0f17 55%);
   --panel: rgba(22, 30, 46, 0.78);
-  --sheet: #111827;
+  --sheet: #172033;
   --ink: #f1f5f9;
   --mute: #94a3b8;
-  --line: rgba(148, 163, 184, 0.18);
+  --line: rgba(148, 163, 184, 0.22);
   --chord: #f8fafc;
   --acc: #38bdf8;
   --acc-glow: rgba(56, 189, 248, 0.28);
@@ -871,8 +871,13 @@ summary {
   transition: width 0.15s ease;
 }
 
+/* Otomatis invert canvas PDF saat dark mode aktif (mobile & desktop), kecuali dimatikan manual */
+:root[data-theme="dark"] .stage-viewport:not(.no-invert-pdf) canvas,
 .stage-viewport.invert-pdf canvas {
-  filter: invert(1) hue-rotate(180deg);
+  -webkit-filter: invert(0.92) hue-rotate(180deg);
+  filter: invert(0.92) hue-rotate(180deg);
+  transform: translateZ(0);
+  will-change: filter;
 }
 
 .tap-zone {
@@ -1681,6 +1686,7 @@ async function renderStageSong(index) {
 
   viewport.innerHTML = '';
   viewport.scrollTo(0, 0);
+  viewport.classList.remove('invert-pdf', 'no-invert-pdf');
 
   if (item.type === 'nns') {
     nnsCtrl.style.display = 'flex';
@@ -1804,6 +1810,11 @@ function toggleTheme() {
   root.setAttribute('data-theme', next);
   ls('sukat27Theme', next);
   syncThemeButtons(next);
+
+  const vp = $('stage-viewport');
+  if (vp) {
+    vp.classList.remove('invert-pdf', 'no-invert-pdf');
+  }
 }
 
 function syncThemeButtons(theme) {
@@ -2004,7 +2015,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // Stage PDF Controls
   $('st-zoom-in').onclick = () => { currentPdfZoom += 20; applyStagePdfZoom(); };
   $('st-zoom-out').onclick = () => { if (currentPdfZoom > 60) { currentPdfZoom -= 20; applyStagePdfZoom(); } };
-  $('st-invert-pdf').onclick = () => $('stage-viewport').classList.toggle('invert-pdf');
+  $('st-invert-pdf').onclick = () => {
+    const vp = $('stage-viewport');
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      vp.classList.toggle('no-invert-pdf');
+    } else {
+      vp.classList.toggle('invert-pdf');
+    }
+  };
 
   // Keyboard shortcuts for stage pedals / laptops
   document.addEventListener('keydown', (e) => {
