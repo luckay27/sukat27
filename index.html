@@ -1221,8 +1221,12 @@ for (var c = 0; c <= 9; c++) {
 }
 
 function esc(s) {
-  var map = { "&": "&", "<": "<", ">": ">", '"': """, "'": "'" };
-  return String(s).replace(/[&<>"']/g, function(ch) { return map[ch]; });
+  return String(s)
+    .split("\x26").join("\x26amp;")
+    .split("\x3c").join("\x26lt;")
+    .split("\x3e").join("\x26gt;")
+    .split("\x22").join("\x26quot;")
+    .split("\x27").join("\x26#39;");
 }
 function val(id) { var e = $(id); return e.type === "checkbox" ? e.checked : e.value; }
 function put(id, v) { var e = $(id); if (e.type === "checkbox") e.checked = !!v; else e.value = v; }
@@ -1305,7 +1309,7 @@ function inline(ln, root, flat, mode) {
     else it.push({ c: "", t: p[i] + (p[i + 1] || "") });
   }
   it.forEach(function(x) {
-    h += '<span class="ic"><span class="cc">' + (x.c ? chord(x.c, root, flat, mode) : " ") + '</span><span>' + (esc(x.t) || " ") + '</span></span>';
+    h += '<span class="ic"><span class="cc">' + (x.c ? chord(x.c, root, flat, mode) : "\u00a0") + '</span><span>' + (esc(x.t) || "\u00a0") + '</span></span>';
   });
   return h + '</div>';
 }
@@ -1488,7 +1492,9 @@ let wakeLock = null;
 let stageNnsState = { song: null, view: 'name', hide: false };
 
 const pdfjsLib = window['pdfjs-dist/build/pdf'];
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+if (pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+}
 
 function initDB() {
   const req = indexedDB.open('LuckaySetlistDB', 1);
