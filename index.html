@@ -585,18 +585,20 @@ summary {
   break-inside: avoid;
 }
 
+/* Label seksi kalem agar mata fokus ke huruf chord */
 .sec > .name {
   display: inline-block;
-  background: var(--acc);
-  color: var(--btn-ink);
+  background: var(--acc-soft);
+  color: var(--acc);
+  border: 1px solid var(--acc);
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 3px 11px;
+  padding: 2px 10px;
   border-radius: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .mod-badge {
@@ -622,6 +624,7 @@ summary {
   display: flex;
   align-items: stretch;
   width: 100%;
+  margin-bottom: 4px;
   overflow-x: hidden;
 }
 
@@ -631,32 +634,36 @@ summary {
   min-width: 0;
   display: grid;
   border-left: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
   margin-top: 2px;
 }
 
 .cell {
   position: relative;
   border-right: 2px solid var(--ink);
-  min-height: 2.9rem;
+  min-height: 2.8rem;
   min-width: 0;
   display: flex;
   align-items: stretch;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(1.05rem, 4.2vw, 1.55rem);
+  font-size: clamp(1.05rem, 3.8vw, 1.5rem);
   font-weight: 700;
   color: var(--chord);
+  overflow: hidden;
 }
 
 .cell.warn {
   background: rgba(225, 29, 72, 0.14);
 }
 
+/* Indikator salah ketuk digeser ke kanan atas agar tidak menabrak chord */
 .cell.warn::after {
   content: attr(data-b);
   position: absolute;
-  right: 4px;
-  bottom: 2px;
-  font-size: 0.6rem;
+  right: 3px;
+  top: 1px;
+  bottom: auto;
+  font-size: 0.55rem;
   font-weight: 700;
   color: var(--danger);
 }
@@ -667,7 +674,8 @@ summary {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 2px;
+  padding: 4px 3px;
+  white-space: nowrap;
 }
 
 @media (max-width: 600px) {
@@ -688,15 +696,16 @@ summary {
   position: relative;
   display: inline-flex;
   align-items: baseline;
+  transform-origin: center center;
 }
 
 .q {
-  font-size: 0.65em;
+  font-size: 0.62em;
   font-weight: 600;
 }
 
 .raw {
-  font-size: 0.72em;
+  font-size: 0.65em;
   font-weight: 600;
   color: var(--acc);
 }
@@ -751,6 +760,7 @@ summary {
   border: 2px solid var(--mute);
   border-bottom: 0;
   border-radius: 5px 5px 0 0;
+  transform-origin: center center;
 }
 
 .grp::before {
@@ -875,8 +885,8 @@ summary {
 }
 
 .stage-viewport.nns-stage .cell {
-  font-size: 1.85rem;
-  min-height: 3.5rem;
+  font-size: clamp(1.2rem, 4.4vw, 1.85rem);
+  min-height: 3.4rem;
 }
 
 .stage-viewport canvas {
@@ -1367,6 +1377,24 @@ function inline(ln, root, flat, mode) {
   return h + '</div>';
 }
 
+/* Auto-shrink font pada kotak chord yang isinya melebihi lebar bar */
+function fitChords(container) {
+  if (!container) return;
+  requestAnimationFrame(function() {
+    container.querySelectorAll(".seg").forEach(function(seg) {
+      var target = seg.querySelector(".grp, .ch");
+      if (!target) return;
+      target.style.transform = "";
+      var avail = seg.clientWidth - 4;
+      var needed = target.scrollWidth;
+      if (avail > 0 && needed > avail) {
+        var scale = Math.max(0.5, avail / needed);
+        target.style.transform = "scale(" + scale.toFixed(3) + ")";
+      }
+    });
+  });
+}
+
 /* Reusable HTML generator for any NNS song object */
 function buildChartHTML(songObj, prefsObj, showPrintBtn) {
   var baseMinor = !!songObj.minor;
@@ -1442,7 +1470,9 @@ function buildChartHTML(songObj, prefsObj, showPrintBtn) {
 function renderEditorSheet() {
   var songObj = pick(SONG);
   var prefsObj = pick(PREF);
-  $("sheet").innerHTML = buildChartHTML(songObj, prefsObj, true);
+  var sheetEl = $("sheet");
+  sheetEl.innerHTML = buildChartHTML(songObj, prefsObj, true);
+  fitChords(sheetEl);
   ls("nnsDraft", songObj);
   ls("nnsPrefs", prefsObj);
 }
@@ -1452,6 +1482,7 @@ function printChart() {
   $("nav-setlist").classList.remove("active");
   $("view-editor").classList.add("active");
   $("view-setlist").classList.remove("active");
+  fitChords($("sheet"));
 
   var orig = document.title;
   var t = $("title").value.trim() || "Chord Chart";
@@ -1799,7 +1830,9 @@ function refreshStageNnsChart() {
   $('st-key-label').textContent = noteName(t, flatKey(t, m)) + (m ? 'm' : '');
   const viewNames = { name: 'Nama', num: 'Angka', dual: 'Dual', capo: 'Capo' };
   $('st-view-cycle').textContent = viewNames[stageNnsState.view] || 'Nama';
-  $('stage-viewport').innerHTML = `<div class="sheet">${buildChartHTML(s, { view: stageNnsState.view, hide: stageNnsState.hide }, false)}</div>`;
+  const vp = $('stage-viewport');
+  vp.innerHTML = `<div class="sheet">${buildChartHTML(s, { view: stageNnsState.view, hide: stageNnsState.hide }, false)}</div>`;
+  fitChords(vp);
 }
 
 function renderStageDrawer() {
@@ -1928,6 +1961,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('nav-setlist').classList.remove('active');
     $('view-editor').classList.add('active');
     $('view-setlist').classList.remove('active');
+    fitChords($('sheet'));
   };
 
   // Mobile Sub-tabs in NNS Editor
@@ -1940,7 +1974,16 @@ document.addEventListener('DOMContentLoaded', () => {
     $('nns-layout').dataset.sub = 'view';
     $('sub-view').className = 'btn';
     $('sub-edit').className = 'btn btn-ghost';
+    fitChords($('sheet'));
   };
+
+  // Recalculate auto-shrink on window resize / orientation change
+  window.addEventListener('resize', () => {
+    fitChords($('sheet'));
+    if ($('stage-mode').classList.contains('active')) {
+      fitChords($('stage-viewport'));
+    }
+  });
 
   // Theme & Fullscreen
   $('btn-theme').onclick = toggleTheme;
