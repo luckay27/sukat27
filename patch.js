@@ -18,7 +18,7 @@
   function link(label, url, cls) {
     var e = document.createElement('a');
     e.href = url; e.target = '_blank'; e.rel = 'noopener';
-    e.textContent = label; e.className = cls || 'btn btn-ghost';
+    e.textContent = label; e.className = cls === undefined ? 'btn btn-ghost' : cls;
     return e;
   }
   function btn(label, fn) {
@@ -174,7 +174,16 @@
       '.s27-box p{color:var(--mute);font-size:.85rem;margin-bottom:12px}' +
       '.s27-box a,.s27-box .btn{display:block;width:100%;text-align:center;text-decoration:none;margin:6px 0}' +
       '.s27-foot{text-align:center;font-size:.78rem;color:var(--mute);padding:18px 0 4px}' +
-      '.s27-foot a{color:var(--acc);text-decoration:none;margin:0 6px}';
+      '.s27-foot a{color:var(--acc);text-decoration:none;margin:0 6px}' +
+      '@media(max-width:640px){' +
+      '.topbar{flex-wrap:wrap;gap:8px;padding-left:10px;padding-right:10px}' +
+      '.brand span{display:none}' +
+      '.brand h1{font-size:1rem}' +
+      '.top-actions{margin-left:auto}' +
+      '.nav-pills{order:3;width:100%}' +
+      '.nav-pills button{flex:1;padding:8px 6px}' +
+      '.icon-btn{padding:7px 9px}' +
+      '}';
     document.head.appendChild(css);
 
     var ov = buildAbout();
