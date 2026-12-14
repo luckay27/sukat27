@@ -1504,7 +1504,7 @@ let stageNnsState = { song: null, view: 'name', hide: false };
 
 const pdfjsLib = window['pdfjs-dist/build/pdf'];
 if (pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.lib/pdf.worker.min.js = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
 }
 
 function initDB() {
