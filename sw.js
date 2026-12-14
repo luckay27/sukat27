@@ -1,5 +1,5 @@
 /* Sukat27 service worker: cache dulu, perbarui di latar belakang */
-var CACHE = 'sukat27-v2';
+var CACHE = 'sukat27-v3';
 var FILES = ['./', 'index.html', 'patch.js', 'manifest.json', 'logo_green.png',
   'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/Sortable.min.js'];
 
