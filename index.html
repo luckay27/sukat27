@@ -621,26 +621,28 @@ summary {
 .gridwrap {
   display: flex;
   align-items: stretch;
-  overflow-x: auto;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .grid {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   display: grid;
   border-left: 2px solid var(--ink);
   margin-top: 2px;
-  min-width: max-content;
 }
 
 .cell {
   position: relative;
   border-right: 2px solid var(--ink);
-  min-height: 3.1rem;
-  min-width: 5.4rem;
+  min-height: 2.9rem;
+  min-width: 0;
   display: flex;
   align-items: stretch;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.55rem;
+  font-size: clamp(1.05rem, 4.2vw, 1.55rem);
   font-weight: 700;
   color: var(--chord);
 }
@@ -665,7 +667,17 @@ summary {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 6px;
+  padding: 4px 2px;
+}
+
+@media (max-width: 600px) {
+  .sheet {
+    padding: 16px 12px;
+  }
+  .rep {
+    margin-left: 6px;
+    font-size: 0.85rem;
+  }
 }
 
 .seg + .seg {
