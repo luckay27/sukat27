@@ -949,16 +949,46 @@ summary {
    PRINT STYLES
 ========================= */
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 10mm; }
   :root, :root[data-theme="dark"] {
     --bg: #fff; --sheet: #fff; --ink: #000; --mute: #444;
     --line: #999; --chord: #000; --acc: #0284c7; --acc-soft: #e0f2fe;
   }
-  body { background: #fff !important; }
-  .topbar, .editor-panel, .sub-tabs, .no-print, #stage-mode { display: none !important; }
-  .view-section { display: block !important; padding: 0; max-width: none; }
-  .nns-layout { display: block !important; }
-  .sheet { border: 0; box-shadow: none; padding: 0; }
+  html, body {
+    background: #fff !important;
+    background-image: none !important;
+    height: auto !important;
+  }
+  .topbar,
+  #view-setlist,
+  .editor-panel,
+  .sub-tabs,
+  .no-print,
+  #stage-mode {
+    display: none !important;
+  }
+  #view-editor.view-section {
+    display: block !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .nns-layout,
+  .nns-layout[data-sub="edit"] .sheet-wrap,
+  .nns-layout[data-sub="view"] .sheet-wrap {
+    display: block !important;
+  }
+  .sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .sheet h2 { font-size: 1.55rem; }
+  .artist { margin: 2px 0 8px; }
+  .meta { padding: 6px 0; }
+  .sec { margin-top: 12px; }
+  .cell { min-height: 2.5rem; font-size: 1.35rem; }
+  .lyric { margin: 3px 0 6px 4px; }
+  .lyric.inl { margin: 8px 0 6px 4px; }
 }
 </style>
 </head>
@@ -1406,6 +1436,11 @@ function renderEditorSheet() {
 }
 
 function printChart() {
+  $("nav-editor").classList.add("active");
+  $("nav-setlist").classList.remove("active");
+  $("view-editor").classList.add("active");
+  $("view-setlist").classList.remove("active");
+
   var orig = document.title;
   var t = $("title").value.trim() || "Chord Chart";
   var a = $("artist").value.trim();
