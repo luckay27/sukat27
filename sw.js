@@ -1,5 +1,5 @@
-/* Sukat27 service worker v3: online = selalu versi terbaru, offline = dari cache */
-var CACHE = 'sukat27-v4';
+/* Sukat27 service worker v5: online = selalu versi terbaru, offline = dari cache */
+var CACHE = 'sukat27-v5';
 var FILES = ['./', 'index.html', 'patch.js', 'ux.css', 'manifest.json', 'logo_green.png',
   'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/Sortable.min.js'];
 
@@ -25,7 +25,7 @@ self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(
-    Promise.race([fetch(r), timeout(3000)]).then(function (res) {
+    Promise.race([fetch(r), timeout(4500)]).then(function (res) {
       if (res.ok && res.status === 200) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { return c.put(r, copy); }).catch(function () {});

@@ -1,4 +1,4 @@
-/* Sukat27 patch v1.1 — taruh satu folder dengan index.html */
+/* Sukat27 patch v1.4 — taruh satu folder dengan index.html */
 (function () {
   'use strict';
 
@@ -110,7 +110,7 @@
     var ov = document.createElement('div'); ov.className = 's27-ov';
     var box = document.createElement('div'); box.className = 's27-box';
     var close = function () { ov.classList.remove('open'); };
-    box.innerHTML = '<h3>Sukat27 v1.1</h3><p>Chart NNS dan setlist panggung gratis. Dibuat oleh Luckay, bassist.</p>';
+    box.innerHTML = '<h3>Sukat27 v1.4</h3><p>Chart NNS dan setlist panggung gratis. Dibuat oleh Luckay, bassist.</p>';
     box.appendChild(link('▶ YouTube Luckay27', CFG.youtube, 'btn'));
     box.appendChild(link('📷 Instagram', CFG.instagram));
     if (CFG.lynk) box.appendChild(link('🔗 Link lainnya', CFG.lynk));
@@ -149,10 +149,13 @@
   if (typeof renderStageSong === 'function') {
     var origRender = renderStageSong;
     window.renderStageSong = function (i) {
-      var old = g('stage-viewport');
-      if (old && old.parentNode) {
-        var fresh = old.cloneNode(false);
-        old.parentNode.replaceChild(fresh, old);
+      var item = typeof currentSetlist !== 'undefined' && currentSetlist.songs && currentSetlist.songs[i];
+      if (item && item.type === 'pdf') {
+        var old = g('stage-viewport');
+        if (old && old.parentNode) {
+          var fresh = old.cloneNode(false);
+          old.parentNode.replaceChild(fresh, old);
+        }
       }
       return origRender(i);
     };
@@ -218,12 +221,12 @@
   document.addEventListener('DOMContentLoaded', init);
 })();
 
-/* ===== UX patch v1.2 ===== */
+/* ===== UX patch v1.4 ===== */
 (function () {
   'use strict';
   var g = function (id) { return document.getElementById(id); };
 
-  // 1) Kolom grid diatur CSS: 4 bar per baris (2 di HP), sisanya turun
+  // 1) Kolom grid diatur CSS: 4 bar per baris di semua layar, sisanya turun tanpa pembulatan
   if (typeof buildChartHTML === 'function') {
     var origBuild = buildChartHTML;
     window.buildChartHTML = function () {
@@ -291,32 +294,14 @@
     var fsOk = el.requestFullscreen || el.webkitRequestFullscreen;
     var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
     if (!fsOk || standalone) ['btn-global-fs', 'st-fs'].forEach(function (id) { var b = g(id); if (b) b.style.display = 'none'; });
+
+    // 7) Tinggi HUD panggung (bisa 1 atau 2 baris) dipakai laci setlist
+    var hud = document.querySelector('.stage-hud');
+    if (hud && window.ResizeObserver) {
+      new ResizeObserver(function () {
+        document.documentElement.style.setProperty('--hud-h', hud.offsetHeight + 'px');
+      }).observe(hud);
+    }
   }
   document.addEventListener('DOMContentLoaded', init);
-})();
-
-/* ===== UX patch v1.3 ===== */
-(function () {
-  'use strict';
-  // Bar sederhana (1 chord per bar) diberi kelas g4 agar muat 4 per baris di HP
-  if (typeof fitChords === 'function') {
-    var origFit = fitChords;
-    window.fitChords = function (c) {
-      if (c && c.querySelectorAll) c.querySelectorAll('.grid').forEach(function (gr) {
-        var simple = Array.prototype.every.call(gr.children, function (cell) {
-          return cell.querySelectorAll('.seg').length <= 1;
-        });
-        gr.classList.toggle('g4', simple);
-      });
-      return origFit(c);
-    };
-  }
-  // Tinggi HUD panggung (bisa 1 atau 2 baris) dipakai laci setlist
-  document.addEventListener('DOMContentLoaded', function () {
-    var hud = document.querySelector('.stage-hud');
-    if (!hud || !window.ResizeObserver) return;
-    new ResizeObserver(function () {
-      document.documentElement.style.setProperty('--hud-h', hud.offsetHeight + 'px');
-    }).observe(hud);
-  });
 })();

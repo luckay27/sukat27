@@ -1,4 +1,4 @@
-/* Sukat27 ux.css v1.2 — dipanggil SETELAH <style> utama */
+/* Sukat27 ux.css v1.4 — dipanggil SETELAH <style> utama */
 
 /* Warna kontrol bawaan browser (dropdown, scrollbar) ikut tema */
 :root { color-scheme: light; }
@@ -30,13 +30,10 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   * { scroll-behavior: auto !important; transition: none !important; }
 }
 
-/* Grid bar: 4 bar per baris (2 di HP), sisanya turun ke baris berikutnya */
-.grid { grid-template-columns: repeat(var(--c4, 4), 1fr); }
+/* Grid bar: konsisten maksimal 4 bar per baris di desktop maupun HP, tanpa pembulatan */
+.grid { grid-template-columns: repeat(4, 1fr); }
 .cell { border-bottom: 1px solid var(--line); }
 .push { top: -.2em; left: -.5em; }
-@media (max-width: 600px) {
-  .grid { grid-template-columns: repeat(var(--c2, 2), 1fr); }
-}
 
 /* Target sentuh minimal 44px di layar sentuh, dan input 16px agar iPhone tidak zoom sendiri */
 @media (pointer: coarse) {
@@ -57,11 +54,11 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 .stage-viewport { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
-.stage-viewport.nns-stage .cell { font-size: calc(clamp(1.2rem, 4.4vw, 1.85rem) * var(--ss, 1)); }
+.stage-viewport.nns-stage .cell { font-size: calc(clamp(1.1rem, 4.2vw, 1.85rem) * var(--ss, 1)); }
 .stage-viewport.nns-stage .lyric { font-size: calc(1.15rem * var(--ss, 1)); }
 
 /* Toolbar sisip cepat di atas kolom bagan */
-.s27-qi { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 8px; }
+.s27-qi { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 8px; max-width: 100%; }
 .s27-qi button {
   flex: 0 0 auto; min-width: 44px; min-height: 40px; padding: 0 10px;
   border: 1px solid var(--line); border-radius: 8px;
@@ -69,15 +66,11 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   font: 600 .9rem 'JetBrains Mono', monospace;
 }
 
-/* ===== v1.3 ===== */
-/* Item grid boleh menyusut, jika tidak toolbar sisip cepat melebarkan halaman dan HP zoom-out */
+/* Item grid boleh menyusut agar toolbar sisip cepat tidak melebarkan halaman di HP */
 .nns-layout > *, .setlist-grid > * { min-width: 0; }
-.s27-qi { max-width: 100%; }
 textarea { max-width: 100%; }
 
-/* HP: bar sederhana (1 chord per bar) tampil 4 per baris, tombol cetak ganda disembunyikan */
 @media (max-width: 600px) {
-  .grid.g4 { grid-template-columns: repeat(4, 1fr); }
   .sheet-head .no-print { display: none; }
   .sheet h2 { font-size: 1.6rem; }
 }
