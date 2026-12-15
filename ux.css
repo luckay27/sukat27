@@ -68,3 +68,31 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   background: rgba(128, 128, 128, .12); color: var(--ink);
   font: 600 .9rem 'JetBrains Mono', monospace;
 }
+
+/* ===== v1.3 ===== */
+/* Item grid boleh menyusut, jika tidak toolbar sisip cepat melebarkan halaman dan HP zoom-out */
+.nns-layout > *, .setlist-grid > * { min-width: 0; }
+.s27-qi { max-width: 100%; }
+textarea { max-width: 100%; }
+
+/* HP: bar sederhana (1 chord per bar) tampil 4 per baris, tombol cetak ganda disembunyikan */
+@media (max-width: 600px) {
+  .grid.g4 { grid-template-columns: repeat(4, 1fr); }
+  .sheet-head .no-print { display: none; }
+  .sheet h2 { font-size: 1.6rem; }
+}
+
+/* HUD mode panggung di HP: dua baris, tombol Setlist selalu terlihat */
+.hud-group { scrollbar-width: none; }
+.hud-group::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .stage-hud { flex-wrap: wrap; row-gap: 6px; padding-bottom: 8px; }
+  .stage-hud > div:first-child { order: 1; flex: 1; min-width: 0; }
+  .stage-hud > .hud-group:last-child { order: 2; margin-left: auto; }
+  #stage-nns-controls, #stage-pdf-controls {
+    order: 3; width: 100%; flex-wrap: wrap; overflow: visible; justify-content: space-between;
+  }
+  .stage-title { max-width: none; }
+  .hud-btn { padding: 8px 11px; }
+}
+.stage-drawer { top: var(--hud-h, calc(58px + env(safe-area-inset-top, 0px))); }

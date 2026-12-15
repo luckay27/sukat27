@@ -294,3 +294,29 @@
   }
   document.addEventListener('DOMContentLoaded', init);
 })();
+
+/* ===== UX patch v1.3 ===== */
+(function () {
+  'use strict';
+  // Bar sederhana (1 chord per bar) diberi kelas g4 agar muat 4 per baris di HP
+  if (typeof fitChords === 'function') {
+    var origFit = fitChords;
+    window.fitChords = function (c) {
+      if (c && c.querySelectorAll) c.querySelectorAll('.grid').forEach(function (gr) {
+        var simple = Array.prototype.every.call(gr.children, function (cell) {
+          return cell.querySelectorAll('.seg').length <= 1;
+        });
+        gr.classList.toggle('g4', simple);
+      });
+      return origFit(c);
+    };
+  }
+  // Tinggi HUD panggung (bisa 1 atau 2 baris) dipakai laci setlist
+  document.addEventListener('DOMContentLoaded', function () {
+    var hud = document.querySelector('.stage-hud');
+    if (!hud || !window.ResizeObserver) return;
+    new ResizeObserver(function () {
+      document.documentElement.style.setProperty('--hud-h', hud.offsetHeight + 'px');
+    }).observe(hud);
+  });
+})();
