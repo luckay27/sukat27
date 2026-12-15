@@ -1,6 +1,6 @@
-/* Sukat27 service worker: cache dulu, perbarui di latar belakang */
-var CACHE = 'sukat27-v5';
-var FILES = ['./', 'index.html', 'patch.js', 'manifest.json', 'logo_green.png',
+/* Sukat27 service worker v3: online = selalu versi terbaru, offline = dari cache */
+var CACHE = 'sukat27-v4';
+var FILES = ['./', 'index.html', 'patch.js', 'ux.css', 'manifest.json', 'logo_green.png',
   'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/Sortable.min.js'];
 
 self.addEventListener('install', function (e) {
@@ -19,16 +19,20 @@ self.addEventListener('activate', function (e) {
   );
 });
 
+function timeout(ms) { return new Promise(function (_, rej) { setTimeout(rej, ms); }); }
+
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(r, { ignoreSearch: true }).then(function (hit) {
-      var net = fetch(r).then(function (res) {
-        if (res.ok && res.status === 200) c.put(r, res.clone()).catch(function () {});
-        return res;
-      }).catch(function () { return hit || c.match('index.html'); });
-      return hit || net;
-    });
-  }));
+  e.respondWith(
+    Promise.race([fetch(r), timeout(3000)]).then(function (res) {
+      if (res.ok && res.status === 200) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { return c.put(r, copy); }).catch(function () {});
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(r, { ignoreSearch: true }).then(function (hit) { return hit || caches.match('index.html'); });
+    })
+  );
 });

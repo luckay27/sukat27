@@ -217,3 +217,80 @@
 
   document.addEventListener('DOMContentLoaded', init);
 })();
+
+/* ===== UX patch v1.2 ===== */
+(function () {
+  'use strict';
+  var g = function (id) { return document.getElementById(id); };
+
+  // 1) Kolom grid diatur CSS: 4 bar per baris (2 di HP), sisanya turun
+  if (typeof buildChartHTML === 'function') {
+    var origBuild = buildChartHTML;
+    window.buildChartHTML = function () {
+      return origBuild.apply(this, arguments).replace(/ style="grid-template-columns:repeat\(\d+,1fr\)"/g, '');
+    };
+  }
+
+  // 2) Render editor ditunda 100 ms agar mengetik di HP tidak patah-patah
+  if (typeof renderEditorSheet === 'function') {
+    var origEd = renderEditorSheet, tm;
+    window.renderEditorSheet = function () { clearTimeout(tm); tm = setTimeout(origEd, 100); };
+  }
+
+  // 3) Tap tepi layar lewat klik biasa, jadi swipe/scroll di tepi tetap jalan
+  document.addEventListener('click', function (e) {
+    var st = g('stage-mode');
+    if (!st || !st.classList.contains('active') || !e.target.closest('#stage-viewport')) return;
+    if (e.target.closest('a,button,input,select,textarea')) return;
+    var x = e.clientX / window.innerWidth;
+    if (x > 0.87) stageNext(); else if (x < 0.13) stagePrev();
+  });
+
+  function init() {
+    // 4) Toolbar sisip cepat untuk simbol yang susah diketik di HP
+    var src = g('src');
+    if (src) {
+      var T = [['|', '| '], ['.', '.'], ['%', '% '], ['x2', ' x2'], ['^', '^'], ['< >', '<>', 1], ['!', '!'],
+        ['/', '/'], ['( )', '()', 1], ['m', 'm'], ['[Intro]', '[Intro]\n'], ['[Verse]', '[Verse]\n'],
+        ['[Chorus]', '[Chorus]\n'], ['[Bridge]', '[Bridge]\n'], ['//', '// '], ['@+1', '@+1\n']];
+      var bar = document.createElement('div'); bar.className = 's27-qi';
+      T.forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = t[0];
+        b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+        b.addEventListener('click', function () {
+          var s = src.selectionStart;
+          src.setRangeText(t[1], s, src.selectionEnd, 'end');
+          if (t[2]) src.selectionStart = src.selectionEnd = s + 1;
+          src.focus();
+          src.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        bar.appendChild(b);
+      });
+      src.parentNode.insertBefore(bar, src);
+    }
+
+    // 5) Ukuran teks mode panggung (A− / A+)
+    var ctl = g('stage-nns-controls');
+    if (ctl) {
+      var sc = +(ls('sukat27Scale') || 1);
+      var apply = function () {
+        document.documentElement.style.setProperty('--ss', sc);
+        ls('sukat27Scale', sc);
+        var vp = g('stage-viewport'); if (vp) fitChords(vp);
+      };
+      [['A−', -0.1], ['A+', 0.1]].forEach(function (d) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'hud-btn'; b.textContent = d[0];
+        b.onclick = function () { sc = Math.min(1.8, Math.max(0.7, +(sc + d[1]).toFixed(2))); apply(); };
+        ctl.appendChild(b);
+      });
+      apply();
+    }
+
+    // 6) Sembunyikan tombol layar penuh jika tidak didukung (iPhone) atau sudah mode aplikasi
+    var el = document.documentElement;
+    var fsOk = el.requestFullscreen || el.webkitRequestFullscreen;
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (!fsOk || standalone) ['btn-global-fs', 'st-fs'].forEach(function (id) { var b = g(id); if (b) b.style.display = 'none'; });
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();

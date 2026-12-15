@@ -1,0 +1,70 @@
+/* Sukat27 ux.css v1.2 — dipanggil SETELAH <style> utama */
+
+/* Warna kontrol bawaan browser (dropdown, scrollbar) ikut tema */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+option { background: var(--sheet); color: var(--ink); }
+
+/* Tema terang: aksen lebih gelap agar kontras teks kecil cukup */
+:root:not([data-theme="dark"]) {
+  --acc: #0369a1;
+  --acc-glow: rgba(3, 105, 161, .25);
+  --acc-soft: rgba(3, 105, 161, .10);
+}
+
+/* Ketebalan: teks terang di latar gelap tampak lebih tebal, jadi diturunkan */
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.cell, .cc, .sheet h2 { font-weight: 600; }
+.meta, .road { font-weight: 500; }
+label { font-weight: 500; }
+
+/* Lirik dan catatan lebih besar dan lega */
+.lyric { font-size: 1.02rem; line-height: 1.5; }
+.lyric.inl { line-height: 1.3; }
+.note { font-size: .95rem; }
+
+/* Tap dan fokus */
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+
+/* Grid bar: 4 bar per baris (2 di HP), sisanya turun ke baris berikutnya */
+.grid { grid-template-columns: repeat(var(--c4, 4), 1fr); }
+.cell { border-bottom: 1px solid var(--line); }
+.push { top: -.2em; left: -.5em; }
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(var(--c2, 2), 1fr); }
+}
+
+/* Target sentuh minimal 44px di layar sentuh, dan input 16px agar iPhone tidak zoom sendiri */
+@media (pointer: coarse) {
+  .btn, .icon-btn, .nav-pills button { min-height: 44px; }
+  .hud-btn { min-height: 44px; padding: 8px 14px; }
+  .list-item .btn { min-height: 40px; min-width: 40px; }
+  .drag-handle { padding: 10px 12px; font-size: 1.3rem; touch-action: none; }
+}
+@media (pointer: coarse), (max-width: 640px) {
+  input, select, textarea { font-size: 16px; }
+}
+
+/* Mode panggung: aman untuk iPhone berponi, area tap tidak menghalangi scroll */
+.stage-hud { height: auto; min-height: calc(58px + env(safe-area-inset-top, 0px)); }
+.tap-zone { pointer-events: none; top: calc(58px + env(safe-area-inset-top, 0px)); }
+.stage-drawer {
+  top: calc(58px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.stage-viewport { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.stage-viewport.nns-stage .cell { font-size: calc(clamp(1.2rem, 4.4vw, 1.85rem) * var(--ss, 1)); }
+.stage-viewport.nns-stage .lyric { font-size: calc(1.15rem * var(--ss, 1)); }
+
+/* Toolbar sisip cepat di atas kolom bagan */
+.s27-qi { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 8px; }
+.s27-qi button {
+  flex: 0 0 auto; min-width: 44px; min-height: 40px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: rgba(128, 128, 128, .12); color: var(--ink);
+  font: 600 .9rem 'JetBrains Mono', monospace;
+}
